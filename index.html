@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>천안시 7월 날씨 & 바람 정보 허브</title>
+  
+  <!-- Google Fonts: Outfit & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Dynamic Background Overlay (for weather animation effects) -->
+  <div id="dynamic-bg" class="bg-sunny">
+    <div id="animation-container"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="main-header">
+      <div class="logo-area">
+        <i data-lucide="cloud-lightning" class="logo-icon"></i>
+        <div>
+          <h1>Cheonan Weather Hub</h1>
+          <p class="subtitle"><i data-lucide="map-pin" class="pin-icon"></i> 대한민국 충청남도 천안시 7월 날씨 리포트</p>
+        </div>
+      </div>
+      <div class="quick-stats">
+        <div class="stat-pill">
+          <span class="label">7월 평균기온</span>
+          <span class="value">26.3°C</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">7월 평균강수량</span>
+          <span class="value">290mm</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Wind Alert Banner (Dynamically shown/hidden) -->
+    <section id="wind-alert-banner" class="alert-banner hidden">
+      <div class="alert-content">
+        <i data-lucide="alert-triangle" class="alert-icon"></i>
+        <div class="alert-text">
+          <h4 id="alert-title">바람 경고 알림</h4>
+          <p id="alert-desc">실시간 강풍 알림이 표시됩니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content Grid -->
+    <main class="dashboard-grid">
+      
+      <!-- Column 1: Main Highlight Card -->
+      <section class="grid-col main-highlight">
+        <div class="glass-card main-weather-card">
+          <div class="card-header">
+            <span class="badge">오늘의 천안 날씨</span>
+            <span class="date-display" id="date-text">7월 1일 (수)</span>
+          </div>
+          
+          <div class="weather-primary">
+            <div class="weather-icon-wrapper">
+              <i id="main-weather-icon" data-lucide="sun" class="weather-large-icon text-sunny"></i>
+            </div>
+            <div class="temp-wrapper">
+              <span class="current-temp" id="temp-val">28</span><span class="temp-unit">°C</span>
+              <div class="minmax-temp">
+                <span class="max"><i data-lucide="arrow-up" class="mini-icon text-danger"></i> <span id="temp-max">31</span>°</span>
+                <span class="min"><i data-lucide="arrow-down" class="mini-icon text-info"></i> <span id="temp-min">23</span>°</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="weather-desc-row">
+            <span class="weather-desc" id="weather-desc">맑음</span>
+            <span class="weather-sub-desc" id="weather-summary">야외 활동하기에 아주 적합한 날씨입니다.</span>
+          </div>
+          
+          <div class="quick-details-grid">
+            <div class="detail-item">
+              <i data-lucide="droplets" class="detail-icon text-info"></i>
+              <div>
+                <span class="detail-label">습도</span>
+                <span class="detail-value" id="humidity-val">60%</span>
+              </div>
+            </div>
+            <div class="detail-item">
+              <i data-lucide="umbrella" class="detail-icon text-blue"></i>
+              <div>
+                <span class="detail-label">강수확률</span>
+                <span class="detail-value" id="rain-prob">10%</span>
+              </div>
+            </div>
+            <div class="detail-item">
+              <i data-lucide="wind" class="detail-icon text-teal"></i>
+              <div>
+                <span class="detail-label">풍속 / 풍향</span>
+                <span class="detail-value" id="wind-val">2.1 m/s (남동풍)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 2: Detailed Indices Cards -->
+      <section class="grid-col sub-indices">
+        
+        <!-- Card 1: Discomfort Index -->
+        <div class="glass-card index-card">
+          <div class="card-title-row">
+            <h3><i data-lucide="smile" class="card-icon text-amber"></i> 불쾌지수 (Discomfort Index)</h3>
+            <span class="badge-level" id="discomfort-badge">보통</span>
+          </div>
+          <div class="index-content">
+            <div class="progress-bar-container">
+              <div class="progress-bar" id="discomfort-bar" style="width: 65%;"></div>
+            </div>
+            <div class="index-status">
+              <span class="score" id="discomfort-score">68.5</span>
+              <p class="status-tip" id="discomfort-tip">대부분의 사람들이 쾌적함을 느끼는 날씨입니다.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Wind Alert Details -->
+        <div class="glass-card index-card" id="wind-status-card">
+          <div class="card-title-row">
+            <h3><i data-lucide="wind" class="card-icon text-teal"></i> 바람 분석 및 경보</h3>
+            <span class="badge-level" id="wind-level-badge">보통</span>
+          </div>
+          <div class="index-content">
+            <div class="wind-detail-body">
+              <div class="compass-container">
+                <i data-lucide="navigation" id="compass-needle" class="compass-needle"></i>
+                <span class="compass-label">북</span>
+              </div>
+              <div class="wind-desc-text">
+                <p class="wind-alert-msg" id="wind-alert-msg">바람이 부드럽게 불어 체감온도를 다소 낮춰줍니다.</p>
+                <div class="threshold-info">
+                  <span class="thresh"><i class="dot warning"></i> 3m/s↑ 경고</span>
+                  <span class="thresh"><i class="dot danger"></i> 5m/s↑ 위험</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Recommendation / Activity Guide -->
+        <div class="glass-card index-card">
+          <div class="card-title-row">
+            <h3><i data-lucide="compass" class="card-icon text-rose"></i> 7월 천안 야외활동 가이드</h3>
+          </div>
+          <div class="index-content">
+            <p class="guide-text" id="guide-text">맑은 날씨로 야외 활동이 추천됩니다. 천안 삼거리 공원이나 각원사 방문을 계획하기 좋습니다.</p>
+          </div>
+        </div>
+
+      </section>
+      
+    </main>
+
+    <!-- Interactive Navigation Control -->
+    <section class="glass-card control-panel-card">
+      <div class="control-header">
+        <h3><i data-lucide="sliders" class="card-icon text-info"></i> 7월 기상 탐색 제어판</h3>
+        <div class="slider-val-box">
+          <span class="slider-day">7월 <strong id="slider-day-num">1</strong>일</span>
+        </div>
+      </div>
+      <div class="slider-container">
+        <span class="slider-label">7/1</span>
+        <input type="range" min="1" max="31" value="1" class="day-range-slider" id="dayRangeSlider">
+        <span class="slider-label">7/31</span>
+      </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section class="charts-section">
+      <div class="glass-card chart-card">
+        <div class="chart-header">
+          <h3><i data-lucide="trending-up" class="card-icon text-danger"></i> 7월 기온 & 풍속 변화 추이</h3>
+          <span class="chart-subtitle">선 그래프 (이중 Y축 적용)</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="tempWindChart"></canvas>
+        </div>
+      </div>
+
+      <div class="glass-card chart-card">
+        <div class="chart-header">
+          <h3><i data-lucide="bar-chart-3" class="card-icon text-blue"></i> 7월 예상 일별 강수량</h3>
+          <span class="chart-subtitle">막대 그래프 (mm)</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="precipitationChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 31 Days Grid Explorer -->
+    <section class="glass-card grid-explorer-card">
+      <div class="card-header">
+        <h3><i data-lucide="calendar" class="card-icon text-rose"></i> 7월 캘린더 익스플로러 (일자 바로가기)</h3>
+        <p class="guide-info">각 일자를 클릭하면 해당 날짜의 날씨 및 풍속 알림이 대시보드에 적용됩니다.</p>
+      </div>
+      <div class="days-grid" id="daysGrid">
+        <!-- Javascript will generate 31 days elements here -->
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>© 2026 Cheonan July Weather Hub. designed by Antigravity AI Coding Assistant.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
